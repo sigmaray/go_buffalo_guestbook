@@ -1,21 +1,34 @@
 package actions
 
-import "net/http"
+import (
+	"net/http"
+
+	"go_buffalo_guestbook/models"
+)
 
 func (as *ActionSuite) Test_HomeHandler() {
 	res := as.HTML("/").Get()
-
-	as.Equal(http.StatusOK, res.Code)
-	as.Contains(res.Body.String(), "Welcome to Buffalo")
+	as.Equal(http.StatusFound, res.Code)
+	as.Equal(res.Location(), "/auth/new")
 }
 
-func (as *ActionSuite) Test_HomeHandler_Production() {
-	original := ENV
-	ENV = "production"
-	defer func() { ENV = original }()
+func (as *ActionSuite) Test_HomeHandler_LoggedIn() {
+	u := &models.User{
+		Email:                "mark@example.com",
+		Password:             "password",
+		PasswordConfirmation: "password",
+	}
+	verrs, err := u.Create(as.DB)
+	as.NoError(err)
+	as.False(verrs.HasAny())
+	as.Session.Set("current_user_id", u.ID)
 
-	res := as.HTML("/").Get()
+	res := as.HTML("/auth").Get()
+	as.Equal(http.StatusOK, res.Code)
+	as.Contains(res.Body.String(), "Sign Out")
 
-	as.Equal(http.StatusFound, res.Code)
-	as.Equal("/entries", res.Header().Get("Location"))
+	as.Session.Clear()
+	res = as.HTML("/auth").Get()
+	as.Equal(http.StatusOK, res.Code)
+	as.Contains(res.Body.String(), "Sign In")
 }
