@@ -38,7 +38,7 @@ func (e Entries) String() string {
 // This method is not required and may be deleted.
 func (e *Entry) Validate(tx *pop.Connection) (*validate.Errors, error) {
 	return validate.Validate(
-		&validators.StringIsPresent{Field: e.Name, Name: "Name"},
+		// &validators.StringIsPresent{Field: e.Name, Name: "Name"},
 		&validators.StringIsPresent{Field: e.Message, Name: "Message"},
 	), nil
 }
