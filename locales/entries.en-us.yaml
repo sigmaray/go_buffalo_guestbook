@@ -1,0 +1,6 @@
+- id: "entry.created.success"
+  translation: "Entry was successfully created."
+- id: "entry.updated.success"
+  translation: "Entry was successfully updated."
+- id: "entry.destroyed.success"
+  translation: "Entry was successfully destroyed."
