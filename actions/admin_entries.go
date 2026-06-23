@@ -11,6 +11,11 @@ import (
 	"go_buffalo_guestbook/models"
 )
 
+// AdminIndexHandler redirects /admin/ to the admin entries list.
+func AdminIndexHandler(c buffalo.Context) error {
+	return c.Redirect(http.StatusFound, "/admin/entries")
+}
+
 // AdminEntriesResource is the admin resource for the Entry model.
 // Path: /admin/entries
 // View Template Folder: /templates/admin/entries/

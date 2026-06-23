@@ -65,7 +65,8 @@ func App() *buffalo.App {
 		// Setup and use translations:
 		app.Use(translations())
 
-		app.GET("/", HomeHandler)
+		app.GET("/", RootHandler)
+		app.GET("/welcome", WelcomeHandler)
 
 		entries := EntriesResource{}
 		app.GET("/entries", entries.List)
@@ -73,9 +74,7 @@ func App() *buffalo.App {
 		app.POST("/entries", entries.Create)
 		app.GET("/entries/{entry_id}", entries.Show)
 
-		app.GET("/admin/", func(c buffalo.Context) error {
-			return c.Redirect(http.StatusFound, "/admin/entries")
-		})
+		app.GET("/admin/", AdminIndexHandler)
 
 		app.Resource("/admin/entries", AdminEntriesResource{})
 
@@ -84,6 +83,16 @@ func App() *buffalo.App {
 		//AuthMiddlewares
 		app.Use(SetCurrentUser)
 		app.Use(Authorize)
+
+		app.Middleware.Skip(
+			Authorize,
+			RootHandler,
+			entries.List,
+			entries.New,
+			entries.Create,
+			entries.Show,
+			AdminIndexHandler,
+		)
 
 		//Routes for Auth
 		auth := app.Group("/auth")
