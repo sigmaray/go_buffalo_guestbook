@@ -1,33 +1,66 @@
-<div class="py-4 mb-2">
-  <h3 class="d-inline-block">Guestbook</h3>
-  <div class="float-end">
-    <%= linkTo(newEntriesPath(), {class: "btn btn-primary"}) { %>
-      Create New Entry
+<div class="py-4 py-md-5">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-uppercase text-secondary fw-semibold small mb-2">Guestbook</div>
+      <h1 class="display-5 mb-3">Leave a note, a memory, or a kind hello.</h1>
+      <p class="lead text-secondary mb-4">
+        This page is the public guestbook: visitors can add short messages and browse what others have left behind.
+      </p>
+      <div class="d-flex gap-2 flex-wrap">
+        <%= linkTo(newEntriesPath(), {class: "btn btn-primary btn-lg"}) { %>
+          Write in the guestbook
+        <% } %>
+        <a class="btn btn-outline-secondary btn-lg" href="#guestbook-entries">Read messages</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-5 mb-3" id="guestbook-entries">
+    <div>
+      <div class="text-uppercase text-secondary fw-semibold small mb-1">Recent Entries</div>
+      <h2 class="mb-0">Messages from the guestbook</h2>
+    </div>
+    <%= linkTo(newEntriesPath(), {class: "btn btn-outline-primary"}) { %>
+      Add a message
     <% } %>
   </div>
-</div>
 
-<table class="table table-hover table-bordered">
-  <thead class="thead-light">
-    <th>Name</th>
-    <th>Message</th>
-    <th>&nbsp;</th>
-  </thead>
-  <tbody>
-    <%= for (entry) in entries { %>
-      <tr>
-        <td class="align-middle"><%= entry.Name %></td>
-        <td class="align-middle"><%= entry.Message %></td>
-        <td>
-          <div class="float-end">
-            <%= linkTo(entryPath({ entry_id: entry.ID }), {class: "btn btn-info", body: "View"}) %>
+  <%= if (hasEntries) { %>
+    <div class="row g-3">
+      <%= for (entry) in entries { %>
+        <div class="col-md-6 col-xl-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                <div class="fw-semibold">
+                  <%= if (entry.Name) { %><%= entry.Name %><% } else { %>Anonymous Guest<% } %>
+                </div>
+                <span class="badge text-bg-light"><%= entry.CreatedAt.UTC().Format("02 Jan 2006 15:04 UTC") %></span>
+              </div>
+
+              <p class="text-secondary flex-grow-1 mb-4"><%= entry.Message %></p>
+
+              <div>
+                <%= linkTo(entryPath({ entry_id: entry.ID }), {class: "btn btn-sm btn-outline-secondary", body: "Open entry"}) %>
+              </div>
+            </div>
           </div>
-        </td>
-      </tr>
-    <% } %>
-  </tbody>
-</table>
+        </div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="card border-0 bg-light shadow-sm">
+      <div class="card-body text-center py-5">
+        <h3 class="h4 mb-2">The first page is still blank.</h3>
+        <p class="text-secondary mb-4">Be the first guest to leave a message in the book.</p>
+        <%= linkTo(newEntriesPath(), {class: "btn btn-primary"}) { %>
+          Create the first entry
+        <% } %>
+      </div>
+    </div>
+  <% } %>
 
-<div class="text-center">
-  <%= paginator(pagination) %>
+  <div class="d-flex justify-content-center mt-4">
+    <%= paginator(pagination) %>
+  </div>
 </div>

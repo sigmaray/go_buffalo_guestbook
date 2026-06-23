@@ -51,7 +51,8 @@ func (v EntriesResource) List(c buffalo.Context) error {
 	return responder.Wants("html", func(c buffalo.Context) error {
 		// Add the paginator to the context so it can be used in the template.
 		c.Set("pagination", q.Paginator)
-
+		c.Set("entryCount", len(*entries))
+		c.Set("hasEntries", len(*entries) > 0)
 		c.Set("entries", entries)
 		return c.Render(http.StatusOK, r.HTML("entries/index.plush.html"))
 	}).Wants("json", func(c buffalo.Context) error {
