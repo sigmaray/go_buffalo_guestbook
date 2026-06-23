@@ -104,7 +104,9 @@ func App() *buffalo.App {
 
 		//Routes for User registration
 		users := app.Group("/users")
-		users.GET("/new", UsersNew)
+		if ENV != "production" {
+			users.GET("/new", UsersNew)
+		}
 		users.POST("/", UsersCreate)
 		users.Middleware.Remove(Authorize)
 
