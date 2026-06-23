@@ -28,4 +28,7 @@ func init() {
 			// forms.FormForKey:  forms.FormFor,
 		},
 	})
+
+	// Keep Buffalo default helpers (linkTo, formFor, etc.) and add our custom helper.
+	r.Helpers["navLinkClass"] = navLinkClass
 }

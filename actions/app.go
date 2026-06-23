@@ -66,6 +66,7 @@ func App() *buffalo.App {
 		app.Use(translations())
 
 		app.Use(SetCurrentUser)
+		app.Use(SetCurrentPath)
 
 		app.GET("/", RootHandler)
 		app.GET("/welcome", WelcomeHandler)
