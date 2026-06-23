@@ -74,10 +74,6 @@ func App() *buffalo.App {
 		app.POST("/entries", entries.Create)
 		app.GET("/entries/{entry_id}", entries.Show)
 
-		app.GET("/admin/", AdminIndexHandler)
-
-		app.Resource("/admin/entries", AdminEntriesResource{})
-
 		// NOTE: this block should go before any resources
 		// that need to be protected by buffalo-goth!
 		//AuthMiddlewares
@@ -91,8 +87,10 @@ func App() *buffalo.App {
 			entries.New,
 			entries.Create,
 			entries.Show,
-			AdminIndexHandler,
 		)
+
+		app.GET("/admin/", AdminIndexHandler)
+		app.Resource("/admin/entries", AdminEntriesResource{})
 
 		//Routes for Auth
 		auth := app.Group("/auth")
