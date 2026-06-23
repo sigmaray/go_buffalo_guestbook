@@ -73,6 +73,10 @@ func App() *buffalo.App {
 		app.POST("/entries", entries.Create)
 		app.GET("/entries/{entry_id}", entries.Show)
 
+		app.GET("/admin/", func(c buffalo.Context) error {
+			return c.Redirect(http.StatusFound, "/admin/entries")
+		})
+
 		app.Resource("/admin/entries", AdminEntriesResource{})
 		app.ServeFiles("/", http.FS(public.FS())) // serve files from the public directory
 	})
