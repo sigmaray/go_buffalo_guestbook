@@ -12,7 +12,7 @@ import (
 	"go_buffalo_guestbook/models"
 )
 
-var _ = grift.Namespace("user", func() {
+var _ = grift.Namespace("users", func() {
 	grift.Desc("create", "Creates a new user")
 	grift.Add("create", func(c *grift.Context) error {
 		reader := bufio.NewReader(os.Stdin)
@@ -33,15 +33,24 @@ var _ = grift.Namespace("user", func() {
 			fmt.Println()
 		}
 
-		if email == "" || password == "" {
-			fmt.Println("Email and password are required.")
+		fmt.Print("Password confirmation: ")
+		passwordConfirmation, err := readPassword(reader)
+		if err != nil {
+			return err
+		}
+		if term.IsTerminal(int(os.Stdin.Fd())) {
+			fmt.Println()
+		}
+
+		if email == "" || password == "" || passwordConfirmation == "" {
+			fmt.Println("Email, password, and password confirmation are required.")
 			return nil
 		}
 
 		u := &models.User{
 			Email:                email,
 			Password:             password,
-			PasswordConfirmation: password,
+			PasswordConfirmation: passwordConfirmation,
 		}
 
 		verrs, err := u.Create(models.DB)
