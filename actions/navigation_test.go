@@ -13,6 +13,7 @@ func (as *ActionSuite) Test_ApplicationLayout_AuthenticatedNavigation() {
 	as.Equal(http.StatusOK, res.Code)
 	as.Contains(res.Body.String(), `href="/"`)
 	as.Contains(res.Body.String(), `href="/admin/entries"`)
+	as.Contains(res.Body.String(), `href="/admin/tools"`)
 	as.Contains(res.Body.String(), `href="/welcome"`)
 	as.Contains(res.Body.String(), `href="/" class="nav-link active"`)
 }

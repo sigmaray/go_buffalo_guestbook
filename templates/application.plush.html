@@ -17,6 +17,7 @@
           <nav class="nav nav-pills">
             <%= linkTo("/", {"class": navLinkClass("/")}) { %>entries<% } %>
             <%= linkTo("/admin/entries", {"class": navLinkClass("/admin/entries")}) { %>admin entries<% } %>
+            <%= linkTo("/admin/tools", {"class": navLinkClass("/admin/tools")}) { %>admin tools<% } %>
             <%= linkTo("/welcome", {"class": navLinkClass("/welcome")}) { %>welcome<% } %>
           </nav>
           <span><%= current_user.Email %></span>
