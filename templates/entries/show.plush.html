@@ -5,8 +5,6 @@
     <%= linkTo(entriesPath(), {class: "btn btn-info"}) { %>
       Back to all Entries
     <% } %>
-    <%= linkTo(editEntryPath({ entry_id: entry.ID }), {class: "btn btn-warning", body: "Edit"}) %>
-    <%= linkTo(entryPath({ entry_id: entry.ID }), {class: "btn btn-danger", "data-method": "DELETE", "data-confirm": "Are you sure?", body: "Destroy"}) %>
   </div>
 </div>
 

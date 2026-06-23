@@ -21,8 +21,6 @@
         <td>
           <div class="float-end">
             <%= linkTo(entryPath({ entry_id: entry.ID }), {class: "btn btn-info", body: "View"}) %>
-            <%= linkTo(editEntryPath({ entry_id: entry.ID }), {class: "btn btn-warning", body: "Edit"}) %>
-            <%= linkTo(entryPath({ entry_id: entry.ID }), {class: "btn btn-danger", "data-method": "DELETE", "data-confirm": "Are you sure?", body: "Destroy"}) %>
           </div>
         </td>
       </tr>

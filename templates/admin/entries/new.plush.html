@@ -1,0 +1,8 @@
+<div class="py-4 mb-2">
+  <h3 class="d-inline-block">New Entry</h3>
+</div>
+
+<%= formFor(entry, {action: adminEntriesPath(), method: "POST"}) { %>
+  <%= partial("entries/form.html") %>
+  <%= linkTo(adminEntriesPath(), {class: "btn btn-warning", "data-confirm": "Are you sure?", body: "Cancel"}) %>
+<% } %>

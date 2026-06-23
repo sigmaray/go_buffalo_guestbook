@@ -67,7 +67,13 @@ func App() *buffalo.App {
 
 		app.GET("/", HomeHandler)
 
-		app.Resource("/entries", EntriesResource{})
+		entries := EntriesResource{}
+		app.GET("/entries", entries.List)
+		app.GET("/entries/new", entries.New)
+		app.POST("/entries", entries.Create)
+		app.GET("/entries/{entry_id}", entries.Show)
+
+		app.Resource("/admin/entries", AdminEntriesResource{})
 		app.ServeFiles("/", http.FS(public.FS())) // serve files from the public directory
 	})
 
