@@ -95,6 +95,40 @@ var _ = grift.Namespace("users", func() {
 
 		return nil
 	})
+
+	grift.Desc("delete_all", "Deletes all users")
+	grift.Add("delete_all", func(c *grift.Context) error {
+		count, err := models.DB.Count(&models.User{})
+		if err != nil {
+			return err
+		}
+
+		if count == 0 {
+			fmt.Println("No users to delete.")
+			return nil
+		}
+
+		fmt.Printf("This will permanently delete all %d user(s).\n", count)
+		fmt.Print("Type 'yes' to confirm: ")
+
+		reader := bufio.NewReader(os.Stdin)
+		response, err := reader.ReadString('\n')
+		if err != nil {
+			return err
+		}
+
+		if strings.TrimSpace(strings.ToLower(response)) != "yes" {
+			fmt.Println("Aborted.")
+			return nil
+		}
+
+		if err := models.DB.RawQuery("DELETE FROM users").Exec(); err != nil {
+			return err
+		}
+
+		fmt.Printf("Deleted %d user(s).\n", count)
+		return nil
+	})
 })
 
 func readPassword(reader *bufio.Reader) (string, error) {
