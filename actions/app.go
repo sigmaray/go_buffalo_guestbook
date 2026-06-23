@@ -68,11 +68,9 @@ func App() *buffalo.App {
 		app.Use(SetCurrentUser)
 		app.Use(SetCurrentPath)
 
-		app.GET("/", RootHandler)
-		app.GET("/welcome", WelcomeHandler)
-
 		entries := EntriesResource{}
-		app.GET("/entries", entries.List)
+		app.GET("/", entries.List)
+		app.GET("/welcome", WelcomeHandler)
 		app.GET("/entries/new", entries.New)
 		app.POST("/entries", entries.Create)
 		app.GET("/entries/{entry_id}", entries.Show)
@@ -84,7 +82,6 @@ func App() *buffalo.App {
 
 		app.Middleware.Skip(
 			Authorize,
-			RootHandler,
 			entries.List,
 			entries.New,
 			entries.Create,
