@@ -66,6 +66,35 @@ var _ = grift.Namespace("users", func() {
 		fmt.Printf("User created: %s\n", u.Email)
 		return nil
 	})
+
+	grift.Desc("list", "Lists all users")
+	grift.Add("list", func(c *grift.Context) error {
+		users := models.Users{}
+		if err := models.DB.All(&users); err != nil {
+			return err
+		}
+
+		fmt.Printf("Users: %d\n\n", len(users))
+		if len(users) == 0 {
+			fmt.Println("No users found.")
+			return nil
+		}
+
+		headers := []string{"#", "ID", "EMAIL", "CREATED AT", "UPDATED AT"}
+		rows := make([][]string, len(users))
+		for i, u := range users {
+			rows[i] = []string{
+				fmt.Sprintf("%d", i+1),
+				u.ID.String(),
+				u.Email,
+				u.CreatedAt.Format("2006-01-02 15:04:05"),
+				u.UpdatedAt.Format("2006-01-02 15:04:05"),
+			}
+		}
+		printTable(headers, rows)
+
+		return nil
+	})
 })
 
 func readPassword(reader *bufio.Reader) (string, error) {
