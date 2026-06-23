@@ -65,6 +65,8 @@ func App() *buffalo.App {
 		// Setup and use translations:
 		app.Use(translations())
 
+		app.Use(SetCurrentUser)
+
 		app.GET("/", RootHandler)
 		app.GET("/welcome", WelcomeHandler)
 
@@ -77,7 +79,6 @@ func App() *buffalo.App {
 		// NOTE: this block should go before any resources
 		// that need to be protected by buffalo-goth!
 		//AuthMiddlewares
-		app.Use(SetCurrentUser)
 		app.Use(Authorize)
 
 		app.Middleware.Skip(
