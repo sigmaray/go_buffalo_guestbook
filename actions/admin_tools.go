@@ -52,6 +52,22 @@ func AdminToolsCreateEntriesHandler(c buffalo.Context) error {
 	return c.Redirect(http.StatusSeeOther, "/admin/tools")
 }
 
+// AdminToolsDeleteAllEntriesHandler deletes all guestbook entries.
+func AdminToolsDeleteAllEntriesHandler(c buffalo.Context) error {
+	tx, ok := c.Value("tx").(*pop.Connection)
+	if !ok {
+		return fmt.Errorf("no transaction found")
+	}
+
+	total, err := deleteAllEntries(tx)
+	if err != nil {
+		return err
+	}
+
+	c.Flash().Add("success", fmt.Sprintf("Deleted %d entries.", total))
+	return c.Redirect(http.StatusSeeOther, "/admin/tools")
+}
+
 func createGeneratedEntries(tx *pop.Connection, generator *rand.Rand, count int) error {
 	if count != 10 && count != 100 {
 		return fmt.Errorf("unsupported entry count: %d", count)
@@ -70,6 +86,19 @@ func createGeneratedEntries(tx *pop.Connection, generator *rand.Rand, count int)
 	}
 
 	return nil
+}
+
+func deleteAllEntries(tx *pop.Connection) (int, error) {
+	total, err := tx.Count("entries")
+	if err != nil {
+		return 0, err
+	}
+
+	if err := tx.RawQuery("delete from entries").Exec(); err != nil {
+		return 0, err
+	}
+
+	return total, nil
 }
 
 func generateRandomEntry(generator *rand.Rand) *models.Entry {

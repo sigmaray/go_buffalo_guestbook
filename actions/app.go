@@ -91,6 +91,7 @@ func App() *buffalo.App {
 		app.GET("/admin/", AdminIndexHandler)
 		app.GET("/admin/tools", AdminToolsIndexHandler)
 		app.POST("/admin/tools/entries", AdminToolsCreateEntriesHandler)
+		app.POST("/admin/tools/entries/delete-all", AdminToolsDeleteAllEntriesHandler)
 		app.Resource("/admin/entries", AdminEntriesResource{})
 
 		//Routes for Auth

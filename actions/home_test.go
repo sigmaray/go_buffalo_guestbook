@@ -9,7 +9,7 @@ import (
 func (as *ActionSuite) Test_HomeHandler() {
 	res := as.HTML("/").Get()
 	as.Equal(http.StatusOK, res.Code)
-	as.Contains(res.Body.String(), "Entries")
+	as.Contains(res.Body.String(), "Guestbook")
 }
 
 func (as *ActionSuite) Test_HomeHandler_LoggedIn() {

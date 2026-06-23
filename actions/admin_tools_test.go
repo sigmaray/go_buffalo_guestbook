@@ -3,7 +3,11 @@ package actions
 import (
 	"math/rand"
 	"net/http"
+	"os"
+	"strings"
 	"time"
+
+	"go_buffalo_guestbook/models"
 )
 
 func (as *ActionSuite) Test_AdminTools_RequiresAuth() {
@@ -44,6 +48,38 @@ func (as *ActionSuite) Test_CreateGeneratedEntries() {
 	generator := rand.New(rand.NewSource(time.Now().UnixNano()))
 	err = createGeneratedEntries(as.DB, generator, 50)
 	as.EqualError(err, "unsupported entry count: 50")
+
+	total, countErr := as.DB.Count("entries")
+	as.NoError(countErr)
+	as.Equal(0, total)
+}
+
+func (as *ActionSuite) Test_AdminToolsDeleteAllEntriesHandler() {
+	body, err := os.ReadFile("../templates/admin/tools/index.plush.html")
+	as.NoError(err)
+
+	markup := string(body)
+	as.True(strings.Contains(markup, `action="/admin/tools/entries/delete-all"`))
+	as.True(strings.Contains(markup, `data-confirm="Delete all entries?"`))
+}
+
+func (as *ActionSuite) Test_DeleteAllEntries() {
+	err := as.DB.RawQuery("delete from entries").Exec()
+	as.NoError(err)
+
+	entryOne := &models.Entry{Name: "Alpha", Message: "First"}
+	verrs, err := as.DB.ValidateAndCreate(entryOne)
+	as.NoError(err)
+	as.False(verrs.HasAny(), "validation error: %v", verrs)
+
+	entryTwo := &models.Entry{Name: "Beta", Message: "Second"}
+	verrs, err = as.DB.ValidateAndCreate(entryTwo)
+	as.NoError(err)
+	as.False(verrs.HasAny(), "validation error: %v", verrs)
+
+	deletedCount, err := deleteAllEntries(as.DB)
+	as.NoError(err)
+	as.Equal(2, deletedCount)
 
 	total, countErr := as.DB.Count("entries")
 	as.NoError(countErr)
