@@ -2,7 +2,9 @@ package actions
 
 import (
 	"fmt"
+	"net"
 	"net/http"
+	"strings"
 
 	"github.com/gobuffalo/buffalo"
 	"github.com/gobuffalo/pop/v6"
@@ -109,6 +111,8 @@ func (v EntriesResource) Create(c buffalo.Context) error {
 		return err
 	}
 
+	populateEntryRequestMetadata(entry, c.Request())
+
 	// Get the DB connection from the context
 	tx, ok := c.Value("tx").(*pop.Connection)
 	if !ok {
@@ -149,4 +153,41 @@ func (v EntriesResource) Create(c buffalo.Context) error {
 	}).Wants("xml", func(c buffalo.Context) error {
 		return c.Render(http.StatusCreated, r.XML(entry))
 	}).Respond(c)
+}
+
+func populateEntryRequestMetadata(entry *models.Entry, req *http.Request) {
+	if entry == nil || req == nil {
+		return
+	}
+
+	entry.IP = requestIP(req)
+	entry.UserAgent = req.UserAgent()
+	entry.AcceptLanguage = req.Header.Get("Accept-Language")
+	entry.Referer = req.Referer()
+}
+
+func requestIP(req *http.Request) string {
+	if req == nil {
+		return ""
+	}
+
+	forwardedFor := strings.TrimSpace(req.Header.Get("X-Forwarded-For"))
+	if forwardedFor != "" {
+		parts := strings.Split(forwardedFor, ",")
+		if len(parts) > 0 {
+			return strings.TrimSpace(parts[0])
+		}
+	}
+
+	realIP := strings.TrimSpace(req.Header.Get("X-Real-IP"))
+	if realIP != "" {
+		return realIP
+	}
+
+	host, _, err := net.SplitHostPort(strings.TrimSpace(req.RemoteAddr))
+	if err == nil {
+		return host
+	}
+
+	return strings.TrimSpace(req.RemoteAddr)
 }
