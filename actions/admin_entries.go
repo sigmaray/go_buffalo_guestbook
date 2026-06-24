@@ -32,7 +32,7 @@ func (v AdminEntriesResource) List(c buffalo.Context) error {
 	}
 
 	entries := &models.Entries{}
-	q := tx.PaginateFromParams(c.Params())
+	q := tx.PaginateFromParams(c.Params()).Order("created_at desc")
 
 	if err := q.All(entries); err != nil {
 		return err
