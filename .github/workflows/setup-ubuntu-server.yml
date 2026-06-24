@@ -2,18 +2,18 @@ name: setup-ubuntu-server
 
 on:
   push:
-    paths:
-      - '.github/workflows/setup-ubuntu-server.yml'
-      - 'scripts/setup-ubuntu-server.sh'
-      - 'docker-compose.yml'
-      - 'Dockerfile'
+    # paths:
+    #   - '.github/workflows/setup-ubuntu-server.yml'
+    #   - 'scripts/setup-ubuntu-server.sh'
+    #   - 'docker-compose.yml'
+    #   - 'Dockerfile'
   pull_request:
-    paths:
-      - '.github/workflows/setup-ubuntu-server.yml'
-      - 'scripts/setup-ubuntu-server.sh'
-      - 'docker-compose.yml'
-      - 'Dockerfile'
-  workflow_dispatch:
+    # paths:
+    #   - '.github/workflows/setup-ubuntu-server.yml'
+    #   - 'scripts/setup-ubuntu-server.sh'
+    #   - 'docker-compose.yml'
+    #   - 'Dockerfile'
+  # workflow_dispatch:
 
 env:
   APP_DIR: /tmp/guestbook-ci
