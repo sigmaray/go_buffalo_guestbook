@@ -1,9 +1,5 @@
 package actions
 
-// func (as *ActionSuite) Test_EntriesResource_List() {
-// 	as.Fail("Not Implemented!")
-// }
-
 // func (as *ActionSuite) Test_EntriesResource_Show() {
 // 	as.Fail("Not Implemented!")
 // }
