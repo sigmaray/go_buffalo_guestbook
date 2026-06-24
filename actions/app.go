@@ -102,13 +102,13 @@ func App() *buffalo.App {
 		auth.DELETE("/", AuthDestroy)
 		auth.Middleware.Skip(Authorize, AuthLanding, AuthNew, AuthCreate)
 
-		//Routes for User registration
-		users := app.Group("/users")
+		//Routes for User registration (disabled in production)
 		if ENV != "production" {
+			users := app.Group("/users")
 			users.GET("/new", UsersNew)
+			users.POST("/", UsersCreate)
+			users.Middleware.Remove(Authorize)
 		}
-		users.POST("/", UsersCreate)
-		users.Middleware.Remove(Authorize)
 
 		app.ServeFiles("/", http.FS(public.FS())) // serve files from the public directory
 	})
