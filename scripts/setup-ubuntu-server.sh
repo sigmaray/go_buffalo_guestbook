@@ -73,8 +73,6 @@ usage() {
        POSTGRES_PASSWORD='strong-password' \
        SESSION_SECRET="$(openssl rand -hex 64)" \
        bash scripts/setup-ubuntu-server.sh --deploy
-
-Альтернатива: Ansible в каталоге ansible/ (см. ansible/README.md).
 EOF
 }
 
