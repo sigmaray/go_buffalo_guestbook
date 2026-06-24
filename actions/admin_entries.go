@@ -89,6 +89,8 @@ func (v AdminEntriesResource) Create(c buffalo.Context) error {
 		return err
 	}
 
+	populateEntryRequestMetadata(entry, c.Request())
+
 	tx, ok := c.Value("tx").(*pop.Connection)
 	if !ok {
 		return fmt.Errorf("no transaction found")
