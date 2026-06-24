@@ -21,35 +21,32 @@ jobs:
         with:
           scandir: scripts
 
-  smoke-setup:
+  deploy-integration:
     strategy:
       fail-fast: false
       matrix:
         ubuntu: [ubuntu-22.04, ubuntu-24.04]
     runs-on: ${{ matrix.ubuntu }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Run server setup (no UFW, no deploy)
-        run: |
-          sudo bash scripts/setup-ubuntu-server.sh \
-            --no-ufw \
-            --app-dir "$APP_DIR" \
-            --docker-user "$USER"
-
-      - name: Verify setup results
-        run: |
-          docker --version
-          docker compose version
-          test -d "$APP_DIR/data/postgres"
-          test "$(stat -c '%a' "$APP_DIR/data/postgres")" = "700"
-
-  deploy-integration:
-    runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: smoke-setup
     steps:
       - uses: actions/checkout@v4
+
+      - name: Simulate fresh Ubuntu (no Docker)
+        run: |
+          sudo systemctl stop docker docker.socket containerd 2>/dev/null || true
+          sudo apt-get remove -y --purge --allow-change-held-packages \
+            docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
+            docker-ce-rootless-extras moby-engine moby-cli docker.io docker-compose-v2 \
+            docker-doc podman-docker 2>/dev/null || true
+          sudo apt-get autoremove -y 2>/dev/null || true
+          sudo rm -rf /usr/libexec/docker/cli-plugins
+          sudo rm -f /usr/bin/docker /usr/local/bin/docker-compose 2>/dev/null || true
+          if command -v docker >/dev/null 2>&1; then
+            echo "Docker is still present after removal attempt:"
+            command -v docker
+            docker --version || true
+            exit 1
+          fi
 
       - name: Copy workspace into app directory
         run: |
@@ -58,7 +55,7 @@ jobs:
             --exclude '.git' \
             ./ "$APP_DIR/"
 
-      - name: Deploy via setup script (--skip-clone)
+      - name: Setup server and deploy (--skip-clone)
         run: |
           sudo POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
             SESSION_SECRET="$SESSION_SECRET" \
@@ -66,10 +63,15 @@ jobs:
             bash scripts/setup-ubuntu-server.sh \
               --no-ufw \
               --app-dir "$APP_DIR" \
+              --docker-user "$USER" \
               --deploy \
               --skip-clone
 
-      - name: Health check
+      - name: Verify setup and health check
         run: |
+          docker --version
+          docker compose version
+          test -d "$APP_DIR/data/postgres"
+          test "$(stat -c '%a' "$APP_DIR/data/postgres")" = "700"
           curl -fsS "http://127.0.0.1:${APP_PORT}/" | head -c 200
           sudo docker compose -f "$APP_DIR/docker-compose.yml" ps
