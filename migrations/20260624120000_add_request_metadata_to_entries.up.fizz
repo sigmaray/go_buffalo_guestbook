@@ -1,0 +1,4 @@
+add_column("entries", "ip", "string", {})
+add_column("entries", "user_agent", "string", {})
+add_column("entries", "accept_language", "string", {})
+add_column("entries", "referer", "string", {})

@@ -1,0 +1,4 @@
+drop_column("entries", "referer")
+drop_column("entries", "accept_language")
+drop_column("entries", "user_agent")
+drop_column("entries", "ip")

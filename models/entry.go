@@ -12,11 +12,15 @@ import (
 
 // Entry is used by pop to map your entries database table to your go code.
 type Entry struct {
-	ID        uuid.UUID `json:"id" db:"id"`
-	Name      string    `json:"name" db:"name"`
-	Message   string    `json:"message" db:"message"`
-	CreatedAt time.Time `json:"created_at" db:"created_at"`
-	UpdatedAt time.Time `json:"updated_at" db:"updated_at"`
+	ID             uuid.UUID `json:"id" db:"id"`
+	Name           string    `json:"name" db:"name"`
+	Message        string    `json:"message" db:"message"`
+	IP             string    `json:"ip" db:"ip"`
+	UserAgent      string    `json:"user_agent" db:"user_agent"`
+	AcceptLanguage string    `json:"accept_language" db:"accept_language"`
+	Referer        string    `json:"referer" db:"referer"`
+	CreatedAt      time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at" db:"updated_at"`
 }
 
 // String is not required by pop and may be deleted
