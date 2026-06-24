@@ -1,0 +1,86 @@
+name: setup-ubuntu-server
+
+on:
+  push:
+    paths:
+      - '.github/workflows/setup-ubuntu-server.yml'
+      - 'scripts/setup-ubuntu-server.sh'
+      - 'docker-compose.yml'
+      - 'Dockerfile'
+  pull_request:
+    paths:
+      - '.github/workflows/setup-ubuntu-server.yml'
+      - 'scripts/setup-ubuntu-server.sh'
+      - 'docker-compose.yml'
+      - 'Dockerfile'
+  workflow_dispatch:
+
+env:
+  APP_DIR: /tmp/guestbook-ci
+  APP_PORT: '3000'
+  POSTGRES_PASSWORD: ci-test-password
+  SESSION_SECRET: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ShellCheck
+        uses: koalaman/shellcheck-action@v0.9
+        with:
+          scandir: scripts
+
+  smoke-setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.ubuntu }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run server setup (no UFW, no deploy)
+        run: |
+          sudo bash scripts/setup-ubuntu-server.sh \
+            --no-ufw \
+            --app-dir "$APP_DIR" \
+            --docker-user "$USER"
+
+      - name: Verify setup results
+        run: |
+          docker --version
+          docker compose version
+          test -d "$APP_DIR/data/postgres"
+          test "$(stat -c '%a' "$APP_DIR/data/postgres")" = "700"
+
+  deploy-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: smoke-setup
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy workspace into app directory
+        run: |
+          sudo mkdir -p "$APP_DIR"
+          sudo rsync -a --delete \
+            --exclude '.git' \
+            ./ "$APP_DIR/"
+
+      - name: Deploy via setup script (--skip-clone)
+        run: |
+          sudo POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+            SESSION_SECRET="$SESSION_SECRET" \
+            APP_PORT="$APP_PORT" \
+            bash scripts/setup-ubuntu-server.sh \
+              --no-ufw \
+              --app-dir "$APP_DIR" \
+              --deploy \
+              --skip-clone
+
+      - name: Health check
+        run: |
+          curl -fsS "http://127.0.0.1:${APP_PORT}/" | head -c 200
+          sudo docker compose -f "$APP_DIR/docker-compose.yml" ps
