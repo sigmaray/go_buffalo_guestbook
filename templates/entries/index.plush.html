@@ -35,7 +35,7 @@
                 <div class="fw-semibold">
                   <%= if (entry.Name) { %><%= entry.Name %><% } else { %>Anonymous Guest<% } %>
                 </div>
-                <span class="badge text-bg-light"><%= entry.CreatedAt.UTC().Format("02 Jan 2006 15:04 UTC") %></span>
+                <span class="badge text-bg-light"><%= formatTimeUTC(entry.CreatedAt) %></span>
               </div>
 
               <p class="text-secondary flex-grow-1 mb-4"><%= entry.Message %></p>
