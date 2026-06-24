@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# setup-ubuntu-server.sh — подготовка свежего Ubuntu-сервера для деплоя go_buffalo_guestbook.
+# setup-ubuntu-server.sh — prepare a fresh Ubuntu server for deploying go_buffalo_guestbook.
 #
-# Запуск на сервере (нужен root):
+# Run on the server (requires root):
 #   sudo bash scripts/setup-ubuntu-server.sh
 #
-# Полная установка (настройка + git clone + docker compose up):
+# Full install (setup + git clone + docker compose up):
 #   sudo GIT_REPO=https://github.com/you/go_buffalo_guestbook.git \
 #        POSTGRES_PASSWORD='...' \
 #        SESSION_SECRET="$(openssl rand -hex 64)" \
@@ -44,31 +44,31 @@ die() {
 
 usage() {
   cat <<'EOF'
-Подготовка Ubuntu-сервера для деплоя go_buffalo_guestbook (Docker Compose).
+Prepare an Ubuntu server for deploying go_buffalo_guestbook (Docker Compose).
 
-Использование:
-  sudo bash scripts/setup-ubuntu-server.sh [опции]
+Usage:
+  sudo bash scripts/setup-ubuntu-server.sh [options]
 
-Опции:
-  --no-ufw                  Не настраивать UFW
-  --app-dir PATH            Каталог приложения (по умолчанию /opt/guestbook)
-  --docker-user USER        Добавить пользователя в группу docker
-  --deploy                  Клонировать репозиторий и запустить docker compose
-  --skip-clone              Не клонировать репозиторий (код уже в --app-dir; для CI)
-  -h, --help                Показать эту справку
+Options:
+  --no-ufw                  Do not configure UFW
+  --app-dir PATH            Application directory (default: /opt/guestbook)
+  --docker-user USER        Add user to the docker group
+  --deploy                  Clone repository and start docker compose
+  --skip-clone              Do not clone repository (code already in --app-dir; for CI)
+  -h, --help                Show this help
 
-Переменные окружения (для --deploy):
-  GIT_REPO                  URL Git-репозитория (обязательно без --skip-clone)
-  POSTGRES_PASSWORD         Пароль PostgreSQL (обязательно)
-  SESSION_SECRET            Секрет сессий, 64+ байт hex/base64 (обязательно)
-  GIT_VERSION               Ветка или тег (по умолчанию main)
-  APP_PORT                  Порт приложения (по умолчанию 3000)
+Environment variables (for --deploy):
+  GIT_REPO                  Git repository URL (required unless --skip-clone)
+  POSTGRES_PASSWORD         PostgreSQL password (required)
+  SESSION_SECRET            Session secret, 64+ bytes hex/base64 (required)
+  GIT_VERSION               Branch or tag (default: main)
+  APP_PORT                  Application port (default: 3000)
 
-Примеры:
-  # Только подготовка сервера (Docker, UFW)
+Examples:
+  # Server setup only (Docker, UFW)
   sudo bash scripts/setup-ubuntu-server.sh
 
-  # Настройка + первый деплой
+  # Setup + first deploy
   sudo GIT_REPO=https://github.com/you/go_buffalo_guestbook.git \
        POSTGRES_PASSWORD='strong-password' \
        SESSION_SECRET="$(openssl rand -hex 64)" \
@@ -84,12 +84,12 @@ parse_args() {
         shift
         ;;
       --app-dir)
-        [[ $# -ge 2 ]] || die "опция --app-dir требует аргумент"
+        [[ $# -ge 2 ]] || die "option --app-dir requires an argument"
         APP_DIR="$2"
         shift 2
         ;;
       --docker-user)
-        [[ $# -ge 2 ]] || die "опция --docker-user требует аргумент"
+        [[ $# -ge 2 ]] || die "option --docker-user requires an argument"
         DOCKER_USER="$2"
         shift 2
         ;;
@@ -106,52 +106,52 @@ parse_args() {
         exit 0
         ;;
       *)
-        die "неизвестный аргумент: $1 (используйте --help)"
+        die "unknown argument: $1 (use --help)"
         ;;
     esac
   done
 }
 
 require_root() {
-  [[ "${EUID:-$(id -u)}" -eq 0 ]] || die "запустите скрипт от root: sudo bash $SCRIPT_NAME"
+  [[ "${EUID:-$(id -u)}" -eq 0 ]] || die "run this script as root: sudo bash $SCRIPT_NAME"
 }
 
 check_ubuntu() {
-  [[ -f /etc/os-release ]] || die "скрипт предназначен для Ubuntu"
+  [[ -f /etc/os-release ]] || die "this script is intended for Ubuntu"
 
   # shellcheck disable=SC1091
   source /etc/os-release
-  [[ "${ID:-}" == "ubuntu" ]] || die "поддерживается только Ubuntu (обнаружено: ${ID:-unknown})"
+  [[ "${ID:-}" == "ubuntu" ]] || die "only Ubuntu is supported (detected: ${ID:-unknown})"
 
   case "${VERSION_ID:-}" in
     22.04|24.04)
       log "Ubuntu ${VERSION_ID} (${VERSION_CODENAME:-})"
       ;;
     *)
-      log "предупреждение: протестировано на Ubuntu 22.04/24.04, у вас ${VERSION_ID:-unknown}"
+      log "warning: tested on Ubuntu 22.04/24.04, you have ${VERSION_ID:-unknown}"
       ;;
   esac
 }
 
 apt_install() {
-  log "обновление apt-кэша"
+  log "updating apt cache"
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -qq
   apt-get install -y --no-install-recommends "$@"
 }
 
 install_base_packages() {
-  log "установка базовых пакетов"
+  log "installing base packages"
   apt_install ca-certificates curl git gnupg
 }
 
 install_docker() {
   if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
-    log "Docker уже установлен: $(docker --version), $(docker compose version)"
+    log "Docker already installed: $(docker --version), $(docker compose version)"
     return 0
   fi
 
-  log "установка Docker Engine и Compose plugin"
+  log "installing Docker Engine and Compose plugin"
 
   install -m 0755 -d /etc/apt/keyrings
   curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
@@ -161,7 +161,7 @@ install_docker() {
   arch="$(dpkg --print-architecture)"
   # shellcheck disable=SC1091
   source /etc/os-release
-  codename="${VERSION_CODENAME:?не удалось определить кодовое имя Ubuntu}"
+  codename="${VERSION_CODENAME:?failed to determine Ubuntu codename}"
 
   cat > /etc/apt/sources.list.d/docker.list <<EOF
 deb [arch=${arch} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${codename} stable
@@ -172,7 +172,7 @@ EOF
     docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
   systemctl enable --now docker
-  log "Docker установлен: $(docker --version)"
+  log "Docker installed: $(docker --version)"
 }
 
 add_docker_user() {
@@ -180,11 +180,11 @@ add_docker_user() {
   [[ -n "$user" && "$user" != "root" ]] || return 0
 
   if id -nG "$user" | grep -qw docker; then
-    log "пользователь ${user} уже в группе docker"
+    log "user ${user} is already in the docker group"
   else
-    log "добавление ${user} в группу docker"
+    log "adding ${user} to the docker group"
     usermod -aG docker "$user"
-    log "перелогиньтесь как ${user}, чтобы использовать docker без sudo"
+    log "log in again as ${user} to use docker without sudo"
   fi
 }
 
@@ -192,11 +192,11 @@ configure_ufw() {
   [[ "$WITH_UFW" == true ]] || return 0
 
   if ! command -v ufw >/dev/null 2>&1; then
-    log "установка ufw"
+    log "installing ufw"
     apt_install ufw
   fi
 
-  log "настройка UFW (22, ${APP_PORT})"
+  log "configuring UFW (22, ${APP_PORT})"
   ufw --force reset >/dev/null
   ufw default deny incoming
   ufw default allow outgoing
@@ -207,7 +207,7 @@ configure_ufw() {
 }
 
 prepare_app_directory() {
-  log "создание каталога приложения: ${APP_DIR}"
+  log "creating application directory: ${APP_DIR}"
   mkdir -p "${APP_DIR}/data/postgres"
   chown -R root:root "${APP_DIR}"
   chmod 0755 "${APP_DIR}"
@@ -217,7 +217,7 @@ prepare_app_directory() {
 
 write_env_file() {
   local env_file="${APP_DIR}/.env"
-  log "запись ${env_file}"
+  log "writing ${env_file}"
   cat > "$env_file" <<EOF
 POSTGRES_USER=${POSTGRES_USER}
 POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -230,22 +230,22 @@ EOF
 
 validate_deploy_vars() {
   if [[ "$SKIP_CLONE" != true ]]; then
-    [[ -n "$GIT_REPO" ]] || die "для --deploy задайте GIT_REPO (или используйте --skip-clone)"
+    [[ -n "$GIT_REPO" ]] || die "for --deploy set GIT_REPO (or use --skip-clone)"
   fi
-  [[ -n "$POSTGRES_PASSWORD" ]] || die "для --deploy задайте POSTGRES_PASSWORD"
-  [[ -n "$SESSION_SECRET" ]] || die "для --deploy задайте SESSION_SECRET (openssl rand -hex 64)"
-  [[ ${#SESSION_SECRET} -ge 32 ]] || die "SESSION_SECRET слишком короткий (нужно 64+ байт hex)"
+  [[ -n "$POSTGRES_PASSWORD" ]] || die "for --deploy set POSTGRES_PASSWORD"
+  [[ -n "$SESSION_SECRET" ]] || die "for --deploy set SESSION_SECRET (openssl rand -hex 64)"
+  [[ ${#SESSION_SECRET} -ge 32 ]] || die "SESSION_SECRET is too short (need 64+ bytes hex)"
 }
 
 clone_or_update_repo() {
   if [[ -d "${APP_DIR}/.git" ]]; then
-    log "обновление репозитория в ${APP_DIR}"
+    log "updating repository in ${APP_DIR}"
     git -C "$APP_DIR" fetch --all --prune
     git -C "$APP_DIR" checkout "$GIT_VERSION"
     git -C "$APP_DIR" pull --ff-only origin "$GIT_VERSION" 2>/dev/null || \
       git -C "$APP_DIR" reset --hard "origin/${GIT_VERSION}"
   else
-    log "клонирование ${GIT_REPO} -> ${APP_DIR}"
+    log "cloning ${GIT_REPO} -> ${APP_DIR}"
     rm -rf "${APP_DIR:?}"/*
     git clone --branch "$GIT_VERSION" --depth 1 "$GIT_REPO" "$APP_DIR"
   fi
@@ -255,42 +255,42 @@ deploy_application() {
   validate_deploy_vars
   prepare_app_directory
   if [[ "$SKIP_CLONE" == true ]]; then
-    [[ -f "${APP_DIR}/docker-compose.yml" ]] || die "в ${APP_DIR} нет docker-compose.yml (--skip-clone)"
-    log "используется код в ${APP_DIR} (--skip-clone)"
+    [[ -f "${APP_DIR}/docker-compose.yml" ]] || die "docker-compose.yml not found in ${APP_DIR} (--skip-clone)"
+    log "using code in ${APP_DIR} (--skip-clone)"
   else
     clone_or_update_repo
   fi
   write_env_file
 
-  log "сборка и запуск docker compose"
+  log "building and starting docker compose"
   cd "$APP_DIR"
   export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-go_buffalo_guestbook}"
   docker compose build --pull
   docker compose up -d --remove-orphans
 
-  log "ожидание готовности контейнеров"
+  log "waiting for containers to be ready"
   local i
   for i in $(seq 1 30); do
     if docker compose ps --status running 2>/dev/null | grep -q "app"; then
       if curl -fsS "http://127.0.0.1:${APP_PORT}/" >/dev/null 2>&1; then
-        log "приложение отвечает на порту ${APP_PORT}"
+        log "application is responding on port ${APP_PORT}"
         return 0
       fi
     fi
     sleep 2
   done
 
-  log "предупреждение: приложение ещё не отвечает; проверьте: docker compose -f ${APP_DIR}/docker-compose.yml ps"
+  log "warning: application is not responding yet; check: docker compose -f ${APP_DIR}/docker-compose.yml ps"
 }
 
 print_next_steps() {
   cat <<EOF
 
-=== Готово ===
+=== Done ===
 
-Каталог приложения: ${APP_DIR}
+Application directory: ${APP_DIR}
 
-Проверка:
+Verification:
   docker compose -f ${APP_DIR}/docker-compose.yml ps
   curl -I http://127.0.0.1:${APP_PORT}/
 
@@ -298,12 +298,12 @@ EOF
 
   if [[ "$DO_DEPLOY" != true ]]; then
     cat <<EOF
-Следующий шаг — деплой приложения:
-  1. Склонируйте репозиторий в ${APP_DIR}
-  2. Создайте ${APP_DIR}/.env (см. docker-compose.yml)
+Next step — deploy the application:
+  1. Clone the repository into ${APP_DIR}
+  2. Create ${APP_DIR}/.env (see docker-compose.yml)
   3. docker compose -f ${APP_DIR}/docker-compose.yml up -d --build
 
-Или повторите запуск с --deploy и переменными GIT_REPO, POSTGRES_PASSWORD, SESSION_SECRET.
+Or rerun with --deploy and GIT_REPO, POSTGRES_PASSWORD, SESSION_SECRET.
 
 EOF
   fi
