@@ -31,4 +31,5 @@ func init() {
 
 	// Keep Buffalo default helpers (linkTo, formFor, etc.) and add our custom helper.
 	r.Helpers["navLinkClass"] = navLinkClass
+	r.Helpers["adminToolsEnabled"] = func() bool { return adminToolsEnabled() }
 }

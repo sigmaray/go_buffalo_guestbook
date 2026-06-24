@@ -7,6 +7,11 @@ import (
 	"github.com/gobuffalo/plush/v5"
 )
 
+// adminToolsEnabled reports whether dev-only admin utilities are registered.
+func adminToolsEnabled() bool {
+	return ENV != "production"
+}
+
 // SetCurrentPath stores the current request path in template context.
 func SetCurrentPath(next buffalo.Handler) buffalo.Handler {
 	return func(c buffalo.Context) error {

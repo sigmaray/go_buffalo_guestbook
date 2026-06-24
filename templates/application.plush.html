@@ -17,7 +17,9 @@
           <nav class="nav nav-pills">
             <%= linkTo("/", {"class": navLinkClass("/")}) { %>guestbook<% } %>
             <%= linkTo("/admin/entries", {"class": navLinkClass("/admin/entries")}) { %>admin entries<% } %>
-            <%= linkTo("/admin/tools", {"class": navLinkClass("/admin/tools")}) { %>admin tools<% } %>
+            <%= if (adminToolsEnabled()) { %>
+              <%= linkTo("/admin/tools", {"class": navLinkClass("/admin/tools")}) { %>admin tools<% } %>
+            <% } %>
             <%= linkTo("/welcome", {"class": navLinkClass("/welcome")}) { %>welcome<% } %>
           </nav>
           <span><%= current_user.Email %></span>
