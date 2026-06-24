@@ -6,5 +6,15 @@ node_modules/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+data/
 *.log
 bin/
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+gitignore/
+AGENTS.md
+*.md
+.codeclimate.yml

@@ -1,44 +1,45 @@
 # This is a multi-stage Dockerfile and requires >= Docker 17.05
 # https://docs.docker.com/engine/userguide/eng-image/multistage-build/
-FROM gobuffalo/buffalo:v0.18.14 as builder
+FROM golang:1.25-bookworm AS builder
 
-ENV GOPROXY http://proxy.golang.org
+ENV GOPROXY=https://proxy.golang.org
+ENV PATH="${PATH}:/root/go/bin"
 
-RUN mkdir -p /src/go_buffalo_guestbook
+# Node 20+ is required for Yarn 4 (see packageManager in package.json).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN go install github.com/gobuffalo/cli/cmd/buffalo@latest
+
 WORKDIR /src/go_buffalo_guestbook
 
-# this will cache the npm install step, unless package.json changes
+# Cache frontend deps unless package.json or yarn config changes.
 ADD package.json .
 ADD yarn.lock .yarnrc.yml ./
 RUN mkdir .yarn
 COPY .yarn .yarn
-RUN yarn install
-# Copy the Go Modules manifests
-COPY go.mod go.mod
-COPY go.sum go.sum
-# cache deps before building and copying source so that we don't need to re-download as much
-# and so that source changes don't invalidate our downloaded layer
+RUN corepack enable && yarn install
+
+COPY go.mod go.sum ./
 RUN go mod download
 
 ADD . .
 RUN buffalo build --static -o /bin/app
 
-FROM alpine
-RUN apk add --no-cache bash
-RUN apk add --no-cache ca-certificates
+FROM alpine:3.21
+
+RUN apk add --no-cache bash ca-certificates wget
 
 WORKDIR /bin/
 
 COPY --from=builder /bin/app .
 
-# Uncomment to run the binary in "production" mode:
-# ENV GO_ENV=production
-
-# Bind the app to 0.0.0.0 so it can be seen from outside the container
+ENV GO_ENV=production
 ENV ADDR=0.0.0.0
 
 EXPOSE 3000
 
-# Uncomment to run the migrations before running the binary:
-# CMD /bin/app migrate; /bin/app
-CMD exec /bin/app
+CMD /bin/app migrate && exec /bin/app

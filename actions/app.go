@@ -48,8 +48,10 @@ func App() *buffalo.App {
 			SessionName: "_go_buffalo_guestbook_session",
 		})
 
-		// Automatically redirect to SSL
-		app.Use(forceSSL())
+		// Redirect HTTP to HTTPS in production when FORCE_SSL is enabled (default).
+		if forceSSLEnabled() {
+			app.Use(forceSSL())
+		}
 
 		// Log request parameters (filters apply).
 		app.Use(paramlogger.ParameterLogger)
@@ -128,6 +130,11 @@ func translations() buffalo.MiddlewareFunc {
 	return T.Middleware()
 }
 
+// forceSSLEnabled reports whether production should redirect HTTP to HTTPS.
+func forceSSLEnabled() bool {
+	return ENV == "production" && envy.Get("FORCE_SSL", "true") == "true"
+}
+
 // forceSSL will return a middleware that will redirect an incoming request
 // if it is not HTTPS. "http://example.com" => "https://example.com".
 // This middleware does **not** enable SSL. for your application. To do that
@@ -135,7 +142,7 @@ func translations() buffalo.MiddlewareFunc {
 // for more information: https://github.com/unrolled/secure/
 func forceSSL() buffalo.MiddlewareFunc {
 	return forcessl.Middleware(secure.Options{
-		SSLRedirect:     ENV == "production",
+		SSLRedirect:     true,
 		SSLProxyHeaders: map[string]string{"X-Forwarded-Proto": "https"},
 	})
 }
